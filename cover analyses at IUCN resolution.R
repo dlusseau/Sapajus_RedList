@@ -140,6 +140,47 @@ ggsave(p,file="results/annual change in forest cover 2km res.png",width=50,heigh
 
 
 
+install.packages(c("gganimate", "gifski"))
+library(gganimate)
+
+
+
+p_gif <- ggplot(df_long, aes(x, y, fill = tcd)) +
+  geom_raster() +
+  coord_equal(expand = FALSE) +
+  scale_fill_gradientn(
+    colours = pal,
+    limits  = lims,
+    name    = "Canopy (%)",
+    oob     = scales::squish
+  ) +
+  labs(
+    title = "Canopy cover (%) — {current_frame}",
+    subtitle = "Paraguayan range of Sapajus cay, 2×2 km grid",
+    x = NULL, y = NULL
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(
+    panel.grid = element_blank(),
+    axis.text = element_blank(),
+    axis.ticks = element_blank(),
+    legend.position = "bottom"
+  ) +
+  transition_manual(year)   # one frame per year (discrete) [3](https://www.quantargo.com/help/r/latest/packages/gganimate/1.0.7/transition_manual)[1](https://gganimate.com/)
+
+
+anim <- animate(
+  p_gif,
+  fps = 5,
+  nframes = length(levels(df_long$year)) * 5,  # ~5 frames per year
+  width = 800, height = 1200,
+  renderer = gifski_renderer(loop = TRUE)
+)
+anim_save("results/canopy_2000_2025_slow.gif", anim)
+
+
+
+
 forest_stacks <- list(
   `50` = forest_50,
   `60` = forest_60,
